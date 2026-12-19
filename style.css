@@ -1,0 +1,2452 @@
+/* =====================================================================
+   FitFuel - style.css
+   1) Cores (variáveis) e temas
+   2) Estrutura: celular, telas, botão de tema
+   3) Componentes: interruptor, chips de seleção
+   4) Estilos de cada tela (classes .card, .muted, .u1, .u2 ...)
+   ===================================================================== */
+
+/* FONTES ---------------------------------------------------------------
+   Guardadas na pasta fontes/ para o app funcionar sem internet.
+   Um arquivo "variável" cobre vários pesos: 400 600 = de 400 a 600. */
+@font-face {
+  font-family: 'Inter';
+  src: url('fontes/inter-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;   /* mostra o texto enquanto a fonte carrega */
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('fontes/space-grotesk-latin.woff2') format('woff2');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+/* 1) CORES -------------------------------------------------------------
+   Variáveis CSS (--nome) guardam as cores num só lugar. Trocar o valor
+   aqui muda o app inteiro. O tema escuro é o padrão; o claro entra quando
+   o <html> recebe data-theme="light" (feito pelo script.js). */
+:root {
+  --bg: #0E1411;  --sf: #17201B;  --sf2: #1B2620;  --ln: #25322B;
+  --tx: #F2F5EF;  --mu: #9AA79F;
+  --or: #FF8A3D;  --ot: #FF8A3D;  --onor: #0E1411;
+  --bl: #6FB7FF;  --tb: #121A16;  --page: #070B09;
+
+  /* Cor de destaque: três valores por cor (escuro, claro, texto no claro) */
+  --a-dark: #C6F432;  --a-light: #467D00;  --a-text: #3A6200;
+  --lm: var(--a-dark);  --lt: var(--a-dark);  --on: #0E1411;
+}
+html[data-theme="light"] {
+  --bg: #F4F7F1;  --sf: #FFFFFF;  --sf2: #E9EFE5;  --ln: #DCE3D8;
+  --tx: #111A14;  --mu: #56655B;
+  --or: #E8650F;  --ot: #A93F08;  --onor: #0E1411;
+  --bl: #2D7FD6;  --tb: #FFFFFF;  --page: #E2E8DE;
+  --lm: var(--a-light);  --lt: var(--a-text);  --on: #FFFFFF;
+}
+/* As seis cores de destaque. O script.js escolhe uma com data-accent="azul" */
+html[data-accent="azul"]     { --a-dark: #6FB7FF; --a-light: #1F6FCC; --a-text: #1859A8; }
+html[data-accent="roxo"]     { --a-dark: #B79CFF; --a-light: #6B3FD6; --a-text: #5A2FC0; }
+html[data-accent="rosa"]     { --a-dark: #FF8FB8; --a-light: #C2255F; --a-text: #A81C50; }
+html[data-accent="turquesa"] { --a-dark: #4FE0C8; --a-light: #0B7F6F; --a-text: #096659; }
+html[data-accent="ambar"]    { --a-dark: #FFD84D; --a-light: #8A6500; --a-text: #6E5000; }
+
+/* 2) ESTRUTURA ---------------------------------------------------------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  font-family: Inter, sans-serif;
+  font-size: 15px;
+}
+a:hover { opacity: .85; }
+button { font-family: inherit, sans-serif; }
+
+/* O "celular": uma caixa de 390x844 no meio da página. Em tela pequena
+   (celular de verdade) ela ocupa a tela toda. */
+.phone {
+  position: relative;
+  width: 390px;
+  height: 844px;
+  margin: 24px auto;
+  overflow: hidden;
+  border-radius: 36px;
+  border: 1px solid var(--ln);
+  background: var(--bg);
+  color: var(--tx);
+}
+@media (max-width: 430px) {
+  .phone { width: 100vw; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+}
+
+/* Cada tela é uma <section class="screen">. Só a ativa aparece. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--tx);
+}
+.screen.active { display: block; }
+.contents { display: contents; }
+
+/* Sino de notificações, canto superior esquerdo. Só aparece nas telas
+   que têm barra de abas (o script.js põe data-tabs="1" no .phone). */
+.bell {
+  display: none;
+  position: absolute; top: 6px; right: 14px; z-index: 5;
+  width: 44px; height: 44px; border-radius: 22px;
+  border: 1px solid var(--ln); background: var(--sf); color: var(--tx);
+  align-items: center; justify-content: center; text-decoration: none;
+}
+.phone[data-tabs="1"] .bell { display: flex; }
+.bell-badge {
+  position: absolute; top: -3px; right: -3px;
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--or); color: var(--onor);
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.bell-badge[hidden] { display: none; }
+
+/* 3) COMPONENTES -------------------------------------------------------- */
+/* Interruptor (liga/desliga). aria-checked="true" é o estado ligado. */
+.switch {
+  position: relative; flex: none;
+  width: 48px; height: 28px; padding: 0;
+  border: 0; border-radius: 14px;
+  background: var(--ln); cursor: pointer;
+}
+.switch span {
+  position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 11px;
+  background: var(--mu);
+  transition: left .15s;
+}
+.switch[aria-checked="true"] { background: var(--lm); }
+.switch[aria-checked="true"] span { left: 23px; background: var(--on); }
+
+/* Botões de escolha (Ao ar livre/Esteira, Claro/Escuro). .on = escolhido */
+[data-env], [data-theme-set] {
+  background: var(--sf); border: 1px solid var(--ln); color: var(--tx); cursor: pointer;
+}
+[data-env].on, [data-theme-set].on {
+  background: var(--lm); border-color: var(--lm); color: var(--on);
+}
+[data-pick] { cursor: pointer; }
+[data-pick] > span { background: var(--a-dark); }
+html[data-theme="light"] [data-pick] > span { background: var(--a-light); }
+[data-pick="lima"] > span     { --a-dark: #C6F432; --a-light: #467D00; }
+[data-pick="azul"] > span     { --a-dark: #6FB7FF; --a-light: #1F6FCC; }
+[data-pick="roxo"] > span     { --a-dark: #B79CFF; --a-light: #6B3FD6; }
+[data-pick="rosa"] > span     { --a-dark: #FF8FB8; --a-light: #C2255F; }
+[data-pick="turquesa"] > span { --a-dark: #4FE0C8; --a-light: #0B7F6F; }
+[data-pick="ambar"] > span    { --a-dark: #FFD84D; --a-light: #8A6500; }
+[data-pick].on > span { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--tx); }
+
+/* Esconde o conteúdo do modo (ao ar livre/esteira) que não está escolhido */
+[data-env-show]:not(.show) { display: none; }
+
+/* 4) ESTILOS DAS TELAS -------------------------------------------------
+   Gerados a partir do protótipo: cada conjunto de estilos que se repete
+   virou uma classe. Os nomes .card, .muted, .bold, .label, .icon e
+   .grow descrevem o uso; os .u1, .u2... são os demais. */
+
+.icon {
+  stroke:currentColor;
+}
+.muted {
+  font-size:13px;
+  color:var(--mu);
+}
+.bold {
+  font-weight:600;
+}
+.card {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:16px;
+}
+.medium {
+  font-weight:500;
+}
+.u1 {
+  flex:1;
+  min-height:44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  text-decoration:none;
+  color:var(--mu);
+  font-size:12px;
+  font-weight:600;
+}
+.u2 {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 16px;
+  border-radius:22px;
+  box-sizing:border-box;
+  font-weight:600;
+  font-size:14px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+  text-decoration:none;
+}
+.row-center {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.label {
+  font-size:12px;
+  color:var(--mu);
+  font-weight:600;
+}
+.grow {
+  flex:1;
+}
+.u3 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+  border-radius:16px;
+  background:var(--lm);
+  color:var(--on);
+  font-weight:700;
+  font-size:16px;
+  text-decoration:none;
+}
+.u4 {
+  width:44px;
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--tx);
+}
+.u5 {
+  margin:0;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+}
+.u6 {
+  font-size:12px;
+  color:var(--mu);
+}
+.u7 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.u8 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0;
+  border-top:1px solid var(--ln);
+}
+.u9 {
+  color:var(--mu);
+}
+.u10 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.u11 {
+  display:flex;
+  gap:10px;
+}
+.u12 {
+  position:absolute;
+  left:24px;
+  right:24px;
+  bottom:32px;
+}
+.u13 {
+  font-size:13px;
+  font-weight:600;
+  color:var(--mu);
+}
+.u14 {
+  font-size:12px;
+  color:var(--lt);
+  font-weight:700;
+}
+.u15 {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 16px;
+  border-radius:22px;
+  box-sizing:border-box;
+  font-weight:600;
+  font-size:14px;
+  background:var(--lm);
+  color:var(--on);
+  text-decoration:none;
+}
+.u16 {
+  display:flex;
+  gap:8px;
+}
+.u17 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  background:var(--lm);
+  color:var(--on);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u18 {
+  font-size:14px;
+  color:var(--mu);
+}
+.u19 {
+  flex:1;
+  text-align:center;
+}
+.u20 {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:84px;
+  box-sizing:border-box;
+  padding:8px 12px 22px;
+  display:flex;
+  background:var(--tb);
+  border-top:1px solid var(--ln);
+}
+.u21 {
+  flex:1;
+  min-height:44px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  text-decoration:none;
+  color:var(--lt);
+  font-size:12px;
+  font-weight:600;
+}
+.u22 {
+  font-size:11px;
+  font-weight:600;
+}
+.u23 {
+  font-weight:700;
+  font-size:16px;
+}
+.u24 {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+.u25 {
+  font-size:11px;
+  color:var(--mu);
+}
+.u26 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:52px;
+  padding:6px 0;
+  border-top:1px solid var(--ln);
+}
+.u27 {
+  margin:0;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:28px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+}
+.u28 {
+  width:44px;
+  height:60px;
+  border-radius:14px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  background:var(--sf);
+  color:var(--tx);
+}
+.u29 {
+  flex:1;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:16px;
+  padding:12px;
+}
+.u30 {
+  aspect-ratio:1;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--lm);
+  border:1px solid var(--lm);
+  color:var(--on);
+}
+.u31 {
+  min-height:88px;
+  border-radius:18px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--tx);
+  font-size:13px;
+  font-weight:600;
+  font-family:Inter,sans-serif;
+  cursor:pointer;
+  padding:0;
+}
+.u32 {
+  width:40px;
+  height:40px;
+  border-radius:20px;
+  display:block;
+}
+.u33 {
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.u34 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.u35 {
+  color:var(--mu);
+  font-size:14px;
+}
+.u36 {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+}
+.u37 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px 0;
+  border-top:1px solid var(--ln);
+}
+.u38 {
+  color:var(--tx);
+}
+.u39 {
+  color:var(--mu);
+  font-size:13px;
+}
+.u40 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:24px;
+  font-weight:700;
+  margin-top:4px;
+  color:var(--tx);
+}
+.u41 {
+  color:var(--lt);
+}
+.u42 {
+  stroke:var(--ln);
+}
+.u43 {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.u44 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.u45 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:44px;
+}
+.u46 {
+  width:28px;
+  color:var(--mu);
+  font-weight:600;
+}
+.u47 {
+  flex:1;
+  font-weight:600;
+}
+.u48 {
+  font-weight:500;
+  color:var(--tx);
+}
+.u49 {
+  flex:1;
+  min-height:44px;
+  border-radius:22px;
+  font-weight:600;
+  font-size:14px;
+  font-family:Inter,sans-serif;
+  cursor:pointer;
+}
+.u50 {
+  font-size:12px;
+  color:var(--lt);
+  font-weight:600;
+}
+.u51 {
+  font-size:13px;
+  color:var(--mu);
+  line-height:1.45;
+}
+.u52 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 0;
+  border-top:1px solid var(--ln);
+}
+.u53 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:36px;
+}
+.u54 {
+  position:absolute;
+  left:24px;
+  right:24px;
+  bottom:32px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.u55 {
+  font-size:12px;
+  color:var(--mu);
+  line-height:1.5;
+}
+.u56 {
+  aspect-ratio:1;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--mu);
+}
+.u57 {
+  font-size:12px;
+  color:var(--mu);
+  font-weight:600;
+  margin-bottom:4px;
+}
+.u58 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-top:1px solid var(--ln);
+}
+.u59 {
+  display:block;
+  font-weight:600;
+  color:var(--tx);
+  text-decoration:none;
+}
+.u60 {
+  min-height:36px;
+  padding:0 12px;
+  border-radius:18px;
+  background:var(--ln);
+  display:flex;
+  align-items:center;
+  font-size:13px;
+  font-weight:600;
+}
+.u61 {
+  width:56px;
+  text-align:right;
+  font-weight:700;
+}
+.u62 {
+  font-weight:700;
+}
+.u63 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:56px;
+  padding:8px 0;
+  border-top:1px solid var(--ln);
+}
+.u64 {
+  margin:0;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:30px;
+  font-weight:700;
+  letter-spacing:-0.5px;
+}
+.u65 {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:16px;
+  padding:12px;
+}
+.u66 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:24px;
+  font-weight:700;
+  margin-top:4px;
+}
+.u67 {
+  font-size:13px;
+  color:var(--mu);
+  font-weight:600;
+}
+.u68 {
+  display:flex;
+  justify-content:space-between;
+  font-size:13px;
+}
+.u69 {
+  height:8px;
+  border-radius:4px;
+  background:var(--ln);
+}
+.u70 {
+  font-size:13px;
+  color:var(--mu);
+  margin-top:2px;
+}
+.u71 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight:700;
+  font-size:17px;
+}
+.u72 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  background:var(--ln);
+  color:var(--mu);
+}
+.u73 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  min-height:60px;
+  padding:12px 16px;
+  box-sizing:border-box;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+}
+.u74 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+  font-weight:600;
+  text-decoration:none;
+}
+.u75 {
+  flex:1;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:16px;
+  padding:12px;
+  text-align:center;
+}
+.u76 {
+  flex:1;
+  min-height:56px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+}
+.u77 {
+  display:flex;
+  gap:12px;
+}
+.u78 {
+  font-size:13px;
+  color:var(--mu);
+  margin-top:2px;
+  line-height:1.5;
+}
+.u79 {
+  font-size:12px;
+  color:var(--lt);
+  font-weight:600;
+  margin-top:2px;
+}
+.u80 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:60px;
+  padding:8px 16px;
+  box-sizing:border-box;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+}
+.u81 {
+  width:24px;
+  height:24px;
+  border-radius:12px;
+  box-sizing:border-box;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid var(--ln);
+}
+.u82 {
+  font-size:14px;
+  color:var(--mu);
+  line-height:1.5;
+}
+.u83 {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  padding:14px;
+  border-radius:20px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+}
+.u84 {
+  width:76px;
+  height:76px;
+  border-radius:16px;
+  background:var(--bg);
+  border:1px solid var(--ln);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.u85 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:17px;
+  font-weight:700;
+  margin:2px 0;
+}
+.u86 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--tx);
+}
+.u87 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.u88 {
+  flex:1;
+  height:4px;
+  border-radius:2px;
+  background:var(--lm);
+}
+.u89 {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.u90 {
+  stroke:var(--lm);
+}
+.u91 {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.u92 {
+  font-size:12px;
+  color:var(--ot);
+  font-weight:700;
+}
+.u93 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  background:var(--lm);
+  color:var(--on);
+  border:2px solid var(--lm);
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u94 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:52px;
+  border-radius:16px;
+  background:var(--or);
+  color:var(--onor);
+  font-weight:700;
+  font-size:16px;
+  text-decoration:none;
+}
+.u95 {
+  flex:1;
+  min-height:76px;
+  border-radius:18px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-weight:600;
+  font-size:13px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+}
+.u96 {
+  stroke:var(--or);
+}
+.u97 {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:16px;
+  flex:1;
+}
+.u98 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:20px;
+  font-weight:700;
+  margin-top:4px;
+}
+.u99 {
+  color:var(--mu);
+  margin-top:2px;
+}
+.u100 {
+  flex:1;
+  height:1px;
+  background:var(--ln);
+}
+.u101 {
+  height:52px;
+  border-radius:16px;
+  border:1px solid var(--ln);
+  background:var(--sf);
+  color:var(--tx);
+  padding:0 16px;
+  font-size:15px;
+  font-family:Inter,sans-serif;
+  box-sizing:border-box;
+  width:100%;
+}
+.u102 {
+  text-align:center;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--lt);
+  font-weight:600;
+  text-decoration:none;
+}
+.u103 {
+  width:44px;
+  height:44px;
+  border-radius:22px;
+  background:var(--ln);
+  color:var(--tx);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:600;
+}
+.u104 {
+  text-align:center;
+}
+.u105 {
+  font-size:13px;
+  color:var(--mu);
+  line-height:1.5;
+}
+.u106 {
+  width:40px;
+  height:40px;
+  border-radius:20px;
+  background:var(--ln);
+  color:var(--ot);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.u107 {
+  flex:1;
+  min-height:48px;
+  border-radius:14px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-weight:600;
+  font-size:14px;
+}
+.u108 {
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  color:var(--tx);
+  text-decoration:none;
+}
+.u109 {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--lt);
+  font-weight:600;
+  text-decoration:none;
+}
+.u110 {
+  fill:var(--lm);
+}
+.u111 {
+  fill:var(--or);
+}
+.u112 {
+  fill:var(--bl);
+}
+.u113 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  border-radius:20px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+}
+.u114 {
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:var(--sf2);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ot);
+  flex:none;
+}
+.u115 {
+  display:flex;
+  gap:6px;
+}
+.u116 {
+  flex:1;
+  height:4px;
+  border-radius:2px;
+  background:var(--ln);
+}
+.u117 {
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.u118 {
+  margin:0;
+  color:var(--mu);
+  line-height:1.5;
+}
+.u119 {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.u120 {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin-top:6px;
+}
+.u121 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:40px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u122 {
+  display:flex;
+  gap:16px;
+  margin-top:10px;
+  font-size:14px;
+}
+.u123 {
+  padding:56px 24px 24px;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  height:760px;
+  box-sizing:border-box;
+  overflow-y:auto;
+}
+.u124 {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:8px 12px;
+  color:var(--ot);
+  font-weight:700;
+}
+.u125 {
+  position:relative;
+  width:176px;
+  height:176px;
+  margin:0 auto;
+}
+.u126 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:38px;
+  font-weight:700;
+}
+.u127 {
+  display:flex;
+  margin-top:16px;
+}
+.u128 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--tx);
+}
+.u129 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--ot);
+}
+.u130 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u131 {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.u132 {
+  height:8px;
+  border-radius:4px;
+  background:var(--lm);
+  width:56%;
+}
+.u133 {
+  height:8px;
+  border-radius:4px;
+  background:var(--or);
+  width:62%;
+}
+.u134 {
+  height:8px;
+  border-radius:4px;
+  background:var(--bl);
+  width:57%;
+}
+.u135 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:20px;
+  font-weight:700;
+  margin-top:2px;
+}
+.u136 {
+  width:52px;
+  height:52px;
+  border-radius:26px;
+  background:var(--or);
+  color:var(--onor);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+}
+.u137 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:64px;
+  padding:0 16px;
+  box-sizing:border-box;
+  border-radius:20px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+  text-decoration:none;
+}
+.u138 {
+  color:var(--bl);
+}
+.u139 {
+  font-weight:700;
+  color:var(--lt);
+}
+.u140 {
+  display:block;
+  padding:16px;
+  border-radius:20px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+  text-decoration:none;
+}
+.u141 {
+  font-weight:600;
+  line-height:1.5;
+}
+.u142 {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--mu);
+  font-weight:600;
+  text-decoration:none;
+}
+.u143 {
+  display:flex;
+  justify-content:space-between;
+}
+.u144 {
+  width:44px;
+  height:60px;
+  border-radius:14px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  background:var(--lm);
+  color:var(--on);
+}
+.u145 {
+  position:absolute;
+  right:24px;
+  bottom:104px;
+  width:60px;
+  height:60px;
+  border-radius:30px;
+  background:var(--lm);
+  color:var(--on);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+}
+.u146 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:52px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  padding:0 16px;
+  color:var(--mu);
+}
+.u147 {
+  flex:1;
+  min-height:84px;
+  border-radius:18px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--lt);
+  font-size:13px;
+  font-weight:600;
+}
+.u148 {
+  flex:1;
+  min-height:84px;
+  border-radius:18px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--ot);
+  font-size:13px;
+  font-weight:600;
+}
+.u149 {
+  text-decoration:none;
+  flex:1;
+  min-height:84px;
+  border-radius:18px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--bl);
+  font-size:13px;
+  font-weight:600;
+}
+.u150 {
+  height:150px;
+  border-radius:20px;
+  background:var(--sf2);
+  border:1px dashed var(--ln);
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--mu);
+  font-size:14px;
+}
+.u151 {
+  position:absolute;
+  top:16px;
+  left:16px;
+  width:28px;
+  height:28px;
+  border-top:3px solid var(--lm);
+  border-left:3px solid var(--lm);
+  border-radius:6px 0 0 0;
+}
+.u152 {
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:28px;
+  height:28px;
+  border-top:3px solid var(--lm);
+  border-right:3px solid var(--lm);
+  border-radius:0 6px 0 0;
+}
+.u153 {
+  position:absolute;
+  bottom:16px;
+  left:16px;
+  width:28px;
+  height:28px;
+  border-bottom:3px solid var(--lm);
+  border-left:3px solid var(--lm);
+  border-radius:0 0 0 6px;
+}
+.u154 {
+  position:absolute;
+  bottom:16px;
+  right:16px;
+  width:28px;
+  height:28px;
+  border-bottom:3px solid var(--lm);
+  border-right:3px solid var(--lm);
+  border-radius:0 0 6px 0;
+}
+.u155 {
+  color:var(--tx);
+  text-decoration:none;
+  font-weight:600;
+  text-align:center;
+  padding:0 40px;
+  line-height:1.5;
+}
+.u156 {
+  position:absolute;
+  bottom:6px;
+  left:56px;
+  right:56px;
+  min-height:32px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  font-weight:600;
+  color:var(--lt);
+  text-decoration:none;
+}
+.u157 {
+  display:block;
+  font-weight:500;
+  color:var(--tx);
+  text-decoration:none;
+}
+.u158 {
+  display:flex;
+  gap:16px;
+  margin-top:6px;
+  color:var(--mu);
+  font-size:13px;
+}
+.u159 {
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.u160 {
+  display:flex;
+  align-items:center;
+  gap:4px;
+  color:var(--ot);
+}
+.u161 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:22px;
+  font-weight:700;
+  margin:4px 0 8px;
+}
+.u162 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  background:var(--sf);
+  color:var(--on);
+  border:2px solid var(--lm);
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u163 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  background:var(--ln);
+  color:var(--on);
+  border:2px solid var(--ln);
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u164 {
+  position:absolute;
+  left:24px;
+  right:24px;
+  bottom:100px;
+}
+.u165 {
+  flex:1;
+  min-height:76px;
+  border-radius:18px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-weight:600;
+  font-size:13px;
+  background:var(--lm);
+  color:var(--on);
+}
+.u166 {
+  font-family: Space Grotesk, sans-serif;
+  font-size:56px;
+  font-weight:700;
+  letter-spacing:-1px;
+  line-height:1.1;
+  margin-top:2px;
+}
+.u167 {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-top:6px;
+  font-size:13px;
+  color:var(--ot);
+}
+.u168 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:24px;
+  font-weight:700;
+  margin-top:4px;
+  color:var(--ot);
+}
+.u169 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+.u170 {
+  display:block;
+}
+.u171 {
+  fill:var(--sf2);
+}
+.u172 {
+  fill:var(--lm);
+  stroke:var(--tx);
+}
+.u173 {
+  fill:var(--tx);
+}
+.u174 {
+  font-size:12px;
+  color:var(--mu);
+  font-weight:600;
+  margin-bottom:10px;
+}
+.u175 {
+  min-height:100px;
+  border-radius:12px;
+  background:var(--sf2);
+  padding:14px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:6px;
+}
+.u176 {
+  flex:1;
+  min-height:52px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--tx);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-decoration:none;
+}
+.u177 {
+  flex:1;
+  min-height:52px;
+  border-radius:16px;
+  background:var(--or);
+  color:var(--onor);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-decoration:none;
+}
+.u178 {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:20px;
+  font-size:12px;
+  color:var(--mu);
+  text-decoration:none;
+}
+.u179 {
+  font-family: Space Grotesk, sans-serif;
+  font-size:22px;
+  font-weight:700;
+  margin:4px 0;
+}
+.u180 {
+  height:8px;
+  border-radius:4px;
+  background:var(--ln);
+  margin:12px 0 4px;
+}
+.u181 {
+  height:8px;
+  width:25%;
+  border-radius:4px;
+  background:var(--lm);
+}
+.u182 {
+  width:36px;
+  height:36px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  background:var(--lm);
+  color:var(--on);
+}
+.u183 {
+  color:var(--lt);
+  font-size:12px;
+  font-weight:700;
+}
+.u184 {
+  padding:3px 8px;
+  border-radius:10px;
+  background:var(--lm);
+  color:var(--on);
+  font-size:11px;
+  font-weight:700;
+}
+.u185 {
+  color:var(--lt);
+  font-weight:700;
+}
+.u186 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:34px;
+  font-weight:700;
+  margin:2px 0 8px;
+}
+.u187 {
+  font-size:15px;
+  color:var(--mu);
+}
+.u188 {
+  font-size:13px;
+  color:var(--mu);
+  font-weight:600;
+  margin-bottom:10px;
+}
+.u189 {
+  display:flex;
+  gap:8px;
+  align-items:flex-end;
+  height:110px;
+}
+.u190 {
+  width:100%;
+  height:72px;
+  border-radius:6px;
+  background:var(--lm);
+}
+.u191 {
+  width:100%;
+  height:80px;
+  border-radius:6px;
+  background:var(--lm);
+}
+.u192 {
+  width:100%;
+  height:64px;
+  border-radius:6px;
+  background:var(--lm);
+}
+.u193 {
+  width:100%;
+  height:86px;
+  border-radius:6px;
+  background:var(--or);
+}
+.u194 {
+  width:100%;
+  height:70px;
+  border-radius:6px;
+  background:var(--lm);
+}
+.u195 {
+  width:100%;
+  height:76px;
+  border-radius:6px;
+  background:var(--lm);
+}
+.u196 {
+  width:100%;
+  height:44px;
+  border-radius:6px;
+  background:var(--ln);
+}
+.u197 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:26px;
+  font-weight:700;
+  margin-top:4px;
+}
+.u198 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:26px;
+  font-weight:700;
+  margin-top:4px;
+  color:var(--ot);
+}
+.u199 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:48px;
+  padding:0 16px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--lt);
+  color:var(--lt);
+  font-weight:700;
+  text-decoration:none;
+}
+.u200 {
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:14px;
+  background:var(--lm);
+  color:var(--on);
+  font-weight:700;
+  font-size:13px;
+}
+.u201 {
+  margin-top:12px;
+}
+.u202 {
+  flex:1;
+  border-radius:20px;
+  padding:16px;
+  box-sizing:border-box;
+  background:var(--sf);
+  border:2px solid var(--lt);
+}
+.u203 {
+  font-size:13px;
+  color:var(--lm);
+  font-weight:700;
+}
+.u204 {
+  flex:1;
+  border-radius:20px;
+  padding:16px;
+  box-sizing:border-box;
+  background:var(--sf);
+  border:2px solid var(--ln);
+}
+.u205 {
+  font-size:13px;
+  color:var(--mu);
+  font-weight:700;
+}
+.u206 {
+  text-align:center;
+  font-size:12px;
+  color:var(--mu);
+}
+.u207 {
+  padding:72px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.u208 {
+  width:48px;
+  height:48px;
+  border-radius:14px;
+  background:var(--lm);
+  color:var(--on);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u209 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:28px;
+  font-weight:700;
+}
+.u210 {
+  margin:8px 0 0;
+  color:var(--mu);
+  line-height:1.5;
+}
+.u211 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  color:var(--mu);
+  font-size:13px;
+}
+.u212 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+}
+.u213 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:40px;
+  font-weight:700;
+}
+.u214 {
+  display:flex;
+  gap:8px;
+  margin-top:14px;
+}
+.u215 {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+}
+.u216 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:44px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u217 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u218 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--ot);
+}
+.u219 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:22px;
+  font-weight:700;
+  color:var(--bl);
+}
+.u220 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:52px;
+  padding:0 16px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+}
+.u221 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:56px;
+  font-weight:700;
+  color:var(--bl);
+}
+.u222 {
+  font-size:20px;
+  color:var(--mu);
+}
+.u223 {
+  height:10px;
+  border-radius:5px;
+  background:var(--ln);
+  margin:12px 0 4px;
+}
+.u224 {
+  height:10px;
+  width:48%;
+  border-radius:5px;
+  background:var(--bl);
+}
+.u225 {
+  text-align:center;
+  font-size:13px;
+  color:var(--mu);
+}
+.u226 {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:8px;
+}
+.u227 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  align-items:center;
+}
+.u228 {
+  align-self:stretch;
+}
+.u229 {
+  position:relative;
+  width:220px;
+  height:220px;
+  margin-top:8px;
+}
+.u230 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:56px;
+  font-weight:700;
+}
+.u231 {
+  display:flex;
+  gap:10px;
+  align-self:stretch;
+}
+.u232 {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:16px;
+  align-self:stretch;
+  box-sizing:border-box;
+  width:100%;
+}
+.u233 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:20px;
+  font-weight:700;
+  margin-top:2px;
+}
+.u234 {
+  color:var(--mu);
+  font-size:14px;
+  margin-top:2px;
+}
+.u235 {
+  padding:72px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.u236 {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  text-align:center;
+}
+.u237 {
+  width:64px;
+  height:64px;
+  border-radius:32px;
+  background:var(--lm);
+  color:var(--on);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u238 {
+  width:44px;
+  height:44px;
+  border-radius:22px;
+  background:var(--or);
+  color:var(--onor);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.u239 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:18px;
+  font-weight:700;
+}
+.u240 {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin-top:4px;
+}
+.u241 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:34px;
+  font-weight:700;
+  color:var(--ot);
+}
+.u242 {
+  font-size:13px;
+  color:var(--mu);
+  margin-top:4px;
+}
+.u243 {
+  width:40px;
+  height:40px;
+  border-radius:20px;
+  background:var(--ln);
+  color:var(--lt);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.u244 {
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  margin:6px 0;
+}
+.u245 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:20px;
+  color:var(--mu);
+  text-decoration:line-through;
+}
+.u246 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:32px;
+  font-weight:700;
+}
+.u247 {
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+.u248 {
+  flex:1;
+  min-height:48px;
+  border-radius:14px;
+  background:var(--lm);
+  color:var(--on);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+}
+.u249 {
+  flex:1;
+  min-height:48px;
+  border-radius:14px;
+  border:1px solid var(--ln);
+  color:var(--tx);
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+}
+.u250 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  height:844px;
+  box-sizing:border-box;
+  overflow-y:auto;
+  padding-bottom:40px;
+}
+.u251 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:52px;
+  padding:6px 0;
+  border-top:1px solid var(--ln);
+  color:var(--tx);
+  text-decoration:none;
+}
+.u252 {
+  width:24px;
+  height:24px;
+  border-radius:12px;
+  background:var(--lm);
+  flex:none;
+}
+.u253 {
+  display:block;
+  font-weight:500;
+  color:var(--tx);
+  text-decoration:none;
+  padding:10px 0;
+}
+.u254 {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:52px;
+  padding:0 16px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--lt);
+  color:var(--lt);
+  font-weight:700;
+  text-decoration:none;
+}
+.u255 {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ot);
+  font-weight:600;
+  text-decoration:none;
+}
+.u256 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 16px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ot);
+  color:var(--ot);
+  font-weight:600;
+  font-size:14px;
+}
+.u257 {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+  text-align:center;
+  padding:48px 16px;
+  border-radius:20px;
+  border:1px dashed var(--ln);
+}
+.u258 {
+  width:64px;
+  height:64px;
+  border-radius:32px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  color:var(--lt);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u259 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:20px;
+  font-weight:700;
+}
+.u260 {
+  color:var(--mu);
+  line-height:1.5;
+  font-size:14px;
+}
+.u261 {
+  padding:56px 24px 0;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  height:760px;
+  box-sizing:border-box;
+  overflow-y:auto;
+  padding-bottom:24px;
+}
+.u262 {
+  width:100%;
+  height:150px;
+  border-radius:20px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--mu);
+  font-size:14px;
+  box-sizing:border-box;
+}
+.u263 {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:14px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  font-size:13px;
+  color:var(--mu);
+  line-height:1.4;
+}
+.u264 {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:16px;
+  padding-top:4px;
+  padding-bottom:4px;
+}
+.u265 {
+  font-size:12px;
+  color:var(--ot);
+  font-weight:600;
+  margin-top:2px;
+}
+.u266 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:30px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u267 {
+  display:flex;
+  gap:16px;
+  margin-top:6px;
+  font-size:14px;
+}
+.u268 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:52px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--ln);
+  padding:0 16px;
+  color:var(--tx);
+}
+.u269 {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:60px;
+  padding:8px 16px;
+  box-sizing:border-box;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--lt);
+}
+.u270 {
+  width:24px;
+  height:24px;
+  border-radius:12px;
+  box-sizing:border-box;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--lm);
+  color:var(--on);
+}
+.u271 {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:52px;
+  border-radius:16px;
+  background:var(--sf);
+  border:1px solid var(--lt);
+  padding:0 16px;
+  color:var(--mu);
+}
+.u272 {
+  stroke:var(--mu);
+}
+.u273 {
+  text-align:center;
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--mu);
+  font-weight:600;
+  text-decoration:none;
+}
+.u274 {
+  height:230px;
+  border-radius:24px;
+  background:var(--sf2);
+  border:1px solid var(--ln);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u275 {
+  position:absolute;
+  top:28px;
+  left:40px;
+  width:30px;
+  height:30px;
+  border-top:4px solid var(--lm);
+  border-left:4px solid var(--lm);
+  border-radius:8px 0 0 0;
+}
+.u276 {
+  position:absolute;
+  top:28px;
+  right:40px;
+  width:30px;
+  height:30px;
+  border-top:4px solid var(--lm);
+  border-right:4px solid var(--lm);
+  border-radius:0 8px 0 0;
+}
+.u277 {
+  position:absolute;
+  bottom:28px;
+  left:40px;
+  width:30px;
+  height:30px;
+  border-bottom:4px solid var(--lm);
+  border-left:4px solid var(--lm);
+  border-radius:0 0 0 8px;
+}
+.u278 {
+  position:absolute;
+  bottom:28px;
+  right:40px;
+  width:30px;
+  height:30px;
+  border-bottom:4px solid var(--lm);
+  border-right:4px solid var(--lm);
+  border-radius:0 0 8px 0;
+}
+.u279 {
+  position:absolute;
+  left:52px;
+  right:52px;
+  top:50%;
+  height:2px;
+  background:var(--or);
+}
+.u280 {
+  color:var(--mu);
+  opacity:.55;
+}
+.u281 {
+  position:absolute;
+  bottom:6px;
+  left:0;
+  right:0;
+  text-align:center;
+  font-size:12px;
+  color:var(--mu);
+}
+.u282 {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:var(--lt);
+  font-weight:700;
+}
+.u283 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:20px;
+  font-weight:700;
+  margin-top:6px;
+}
+.u284 {
+  display:flex;
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px solid var(--ln);
+}
+.u285 {
+  font-family:Space Grotesk,sans-serif;
+  font-size:18px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u286 {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:14px;
+}
+.u287 {
+  font-weight:600;
+  background:var(--sf2);
+  border-radius:14px;
+  min-height:44px;
+  padding:0 14px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+}
+.u288 {
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--mu);
+  font-size:13px;
+  text-decoration:none;
+  text-align:center;
+}
+.u289 {
+  color:var(--lt);
+  font-weight:700;
+  font-size:13px;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.u290 {
+  font-weight:700;
+  font-size:13px;
+  color:var(--on);
+  background:var(--lm);
+  border-radius:14px;
+  min-height:44px;
+  padding:0 16px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+}
+.u291 {
+  background:var(--sf);
+  border:1px solid var(--ln);
+  border-radius:20px;
+  padding:16px;
+  padding:14px 16px;
+}
+.u292 {
+  display:flex;
+  align-items:baseline;
+  gap:6px;
+  margin-top:8px;
+}
+.u293 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size:34px;
+  font-weight:700;
+  color:var(--lt);
+}
+.u294 {
+  height:8px;
+  border-radius:4px;
+  background:var(--ln);
+  margin-top:8px;
+}
+.u295 {
+  height:8px;
+  border-radius:4px;
+  background:var(--lm);
+  width:58%;
+}
+.u296 {
+  margin-top:12px;
+  min-height:44px;
+  border-radius:14px;
+  background:var(--lm);
+  color:var(--on);
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.u297 {
+  min-height:44px;
+  background:none;
+  border:none;
+  color:var(--mu);
+  font-weight:600;
+  font-size:14px;
+  font-family:Inter,sans-serif;
+  cursor:pointer;
+}
+
+/* Botões de esporte do Cardio (Corrida, Bike, Caminhada). .on = escolhido */
+[data-sport] { cursor: pointer; font-family: inherit; }
+[data-sport].on { background: var(--lm); border-color: var(--lm); color: var(--on); }
+
+/* Botão (+) dos recentes na tela Adicionar. .added = já está no almoço */
+button.u17 { border: 0; padding: 0; cursor: pointer; font-family: inherit; }
+button.u17.added { background: var(--sf2); color: var(--lt); box-shadow: inset 0 0 0 2px var(--lm); }
+.almoco-bar {
+  position: absolute; left: 16px; right: 16px; bottom: 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-radius: 20px;
+  background: var(--sf); border: 1px solid var(--lm);
+}
+.almoco-bar[hidden] { display: none; }
+.almoco-ver {
+  padding: 12px 16px; border-radius: 14px; min-height: 44px;
+  background: var(--lm); color: var(--on);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+  display: flex; align-items: center;
+}
+
+/* Barra de abas com 6 itens: fonte e espaçamento um pouco menores */
+.u20 { padding-left: 4px; padding-right: 4px; }
+.u20 .u1, .u20 .u21 { font-size: 11px; }
+
+/* Perfil */
+.perfil-topo { display: flex; align-items: center; gap: 14px; }
+.avatar {
+  width: 52px; height: 52px; border-radius: 26px; flex: none;
+  background: var(--lm); color: var(--on);
+  display: flex; align-items: center; justify-content: center;
+}
+.perfil-link { display: flex; align-items: center; justify-content: space-between; color: var(--tx); text-decoration: none; }
+
+/* Configurações: escolha Claro/Escuro */
+.modo { display: flex; gap: 6px; }
+.modo button {
+  min-height: 44px; padding: 0 14px; border-radius: 14px;
+  font-weight: 600; font-size: 13px;
+}
+
+/* Notificações */
+.notif-lista { display: flex; flex-direction: column; gap: 10px; }
+.notif {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px; border-radius: 18px;
+  background: var(--sf); border: 1px solid var(--ln);
+}
+.notif.novo { border-color: var(--lm); background: var(--sf2); }
+.notif-ic {
+  width: 40px; height: 40px; border-radius: 20px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--sf2); color: var(--lt);
+}
+.notif.novo .notif-ic { background: var(--lm); color: var(--on); }
+.notif-t { margin-left: auto; font-size: 12px; color: var(--mu); flex: none; }
+.notif-ler {
+  min-height: 44px; border-radius: 14px; font-weight: 600; font-size: 14px;
+  background: var(--sf); border: 1px solid var(--ln); color: var(--tx); cursor: pointer;
+}
+
+/* Perfil e Configurações têm barra de abas: sobra espaço para rolar até o fim */
+#screen-Perfil .u250, #screen-Configuracoes .u250 { padding-bottom: 110px; }
+
+/* Perfil: nome e e-mail editáveis */
+.perfil-topo { align-items: flex-start; }
+.perfil-campos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.perfil-rot { font-size: 11px; font-weight: 600; color: var(--mu); }
+.campo {
+  width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px;
+  background: var(--bg); border: 1px solid var(--ln); color: var(--tx);
+  font-family: inherit; font-size: 15px; margin-bottom: 6px;
+}
+.campo:focus { outline: 2px solid var(--lm); outline-offset: 0; }
+.perfil-salvo { font-size: 12px; font-weight: 600; color: var(--lt); }
+.perfil-salvo[hidden] { display: none; }
